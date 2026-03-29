@@ -1,0 +1,1908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoChart — MIT Gen-AI Lab Midterm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --green: #92D050;
+  --blue: #0070C0;
+  --navy: #0E2841;
+  --bg: #FFFFFF;
+  --bg2: #F8F9FA;
+  --text: #1A1A2E;
+  --text2: #6C757D;
+  --border: #DEE2E6;
+  --red: #DC3545;
+  --green-soft: #E8F5E9;
+  --blue-soft: #E3F2FD;
+  --navy-soft: #E8EAF6;
+  --tab-height: 56px;
+}
+
+html { font-size: 16px; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* ============================================================
+   TAB BAR
+   ============================================================ */
+.tab-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--tab-height);
+  background: var(--navy);
+  display: flex;
+  align-items: center;
+  padding: 0 32px;
+  z-index: 100;
+  gap: 0;
+}
+.tab-bar .logo {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  margin-right: 40px;
+  letter-spacing: -0.02em;
+}
+.tab-bar .logo span { color: var(--green); }
+.tab-btn {
+  background: none;
+  border: none;
+  color: rgba(255,255,255,0.6);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0 20px;
+  height: var(--tab-height);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  position: relative;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.85); }
+.tab-btn.active {
+  color: #fff;
+  border-bottom-color: var(--green);
+}
+
+/* ============================================================
+   TAB CONTENT AREAS
+   ============================================================ */
+.tab-content {
+  display: none;
+  position: fixed;
+  top: var(--tab-height);
+  left: 0; right: 0; bottom: 0;
+}
+.tab-content.active { display: block; }
+
+/* ============================================================
+   SLIDE SYSTEM
+   ============================================================ */
+.slides-viewport {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+.slides-track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.slide {
+  min-width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 64px 48px;
+  overflow-y: auto;
+}
+.slide-inner {
+  max-width: 1100px;
+  width: 100%;
+}
+
+/* Slide typography */
+.slide-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--blue);
+  margin-bottom: 6px;
+}
+.slide-title {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--navy);
+  line-height: 1.15;
+  margin-bottom: 14px;
+  letter-spacing: -0.02em;
+}
+.slide-subtitle {
+  font-size: 1rem;
+  color: var(--text2);
+  line-height: 1.55;
+  margin-bottom: 20px;
+  max-width: 700px;
+}
+
+/* Slide dots */
+.slide-dots {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 50;
+}
+.slide-dots .dot {
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.3s;
+  cursor: pointer;
+  border: none;
+}
+.slide-dots .dot.active {
+  background: var(--green);
+  transform: scale(1.2);
+}
+.slide-nav-hint {
+  position: fixed;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--text2);
+  opacity: 0.5;
+}
+
+/* ============================================================
+   SLIDE 1 — THE PROBLEM
+   ============================================================ */
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 4px;
+}
+.pain-points {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pain-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-radius: 8px;
+  border-left: 4px solid var(--red);
+}
+.pain-item .pain-icon {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  width: 24px;
+  text-align: center;
+}
+.pain-item .pain-text {
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.pain-item strong { color: var(--navy); }
+
+.before-after-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mini-card {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mini-card-header {
+  padding: 6px 12px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.mini-card-header.before { background: #FFF3E0; color: #E65100; }
+.mini-card-header.after { background: var(--green-soft); color: #2E7D32; }
+.mini-table {
+  width: 100%;
+  font-size: 0.72rem;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mini-table th, .mini-table td {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  text-align: right;
+}
+.mini-table th {
+  background: var(--bg2);
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.65rem;
+}
+.mini-table td:first-child { text-align: left; }
+
+.rules-callout {
+  margin-top: 10px;
+  padding: 10px 14px;
+  background: #FFF8E1;
+  border: 1px solid #FFE082;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: #F57F17;
+  font-weight: 500;
+}
+
+.stakes-bar {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, var(--navy) 0%, #1a3a5c 100%);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.stakes-bar strong { color: var(--green); }
+
+/* ============================================================
+   SLIDE 2 — THE SOLUTION
+   ============================================================ */
+.pipeline-svg { margin: 12px 0 18px; }
+.decisions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.decision-card {
+  padding: 14px 16px;
+  background: var(--bg2);
+  border-radius: 10px;
+  border-top: 4px solid var(--blue);
+}
+.decision-num {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--blue);
+  margin-bottom: 5px;
+}
+.decision-title {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--navy);
+  margin-bottom: 5px;
+}
+.decision-desc {
+  font-size: 0.78rem;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.status-strip {
+  display: flex;
+  gap: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.status-item {
+  flex: 1;
+  padding: 12px 16px;
+  text-align: center;
+  color: #fff;
+}
+.status-item:nth-child(1) { background: var(--green); color: var(--navy); }
+.status-item:nth-child(2) { background: var(--blue); }
+.status-item:nth-child(3) { background: var(--navy); }
+.status-item:nth-child(4) { background: #374151; }
+
+/* ============================================================
+   SLIDE 3 — THE HURDLE
+   ============================================================ */
+.hurdle-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 4px;
+}
+.current-box {
+  padding: 14px 16px;
+  background: var(--green-soft);
+  border-radius: 10px;
+  border-left: 4px solid var(--green);
+}
+.current-box h3 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #2E7D32;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.current-box .template-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  background: #fff;
+  padding: 10px;
+  border-radius: 6px;
+  line-height: 1.5;
+  color: var(--text2);
+  border: 1px solid #C8E6C9;
+}
+.needed-box {
+  padding: 14px 16px;
+  background: var(--blue-soft);
+  border-radius: 10px;
+  border-left: 4px solid var(--blue);
+}
+.needed-box h3 {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1565C0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.needed-box p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.hard-problems {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.problem-card {
+  padding: 12px 14px;
+  background: #FFF;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  border-top: 3px solid var(--red);
+}
+.problem-card h4 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+.problem-card p {
+  font-size: 0.75rem;
+  color: var(--text2);
+  line-height: 1.45;
+}
+.ask-box {
+  margin-top: 16px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, var(--navy) 0%, #1a3a5c 100%);
+  border-radius: 10px;
+  color: #fff;
+}
+.ask-box h3 {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--green);
+  margin-bottom: 6px;
+}
+.ask-box p {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+
+/* ============================================================
+   DEMO TAB
+   ============================================================ */
+.demo-layout {
+  display: flex;
+  height: 100%;
+}
+.demo-main {
+  flex: 7;
+  padding: 32px 40px;
+  overflow-y: auto;
+}
+.demo-sidebar {
+  flex: 3;
+  background: var(--bg2);
+  border-left: 1px solid var(--border);
+  padding: 32px 28px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.demo-stage {
+  display: none;
+  animation: fadeUp 0.4s ease-out;
+}
+.demo-stage.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Sidebar annotation */
+.annotation-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue);
+  margin-bottom: 8px;
+}
+.annotation-step {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+.annotation-text {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text);
+  margin-bottom: 24px;
+}
+.annotation-tech {
+  font-size: 0.78rem;
+  color: var(--text2);
+  line-height: 1.5;
+  padding: 12px;
+  background: #fff;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Demo controls */
+.demo-controls {
+  margin-top: auto;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 10px;
+}
+.demo-btn {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+.demo-btn.primary {
+  background: var(--green);
+  color: var(--navy);
+}
+.demo-btn.primary:hover { background: #84c043; }
+.demo-btn.secondary {
+  background: var(--bg);
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.demo-btn.secondary:hover { background: var(--bg2); }
+
+/* Stage progress indicator */
+.stage-indicators {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.stage-ind {
+  flex: 1;
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  transition: background 0.3s;
+}
+.stage-ind.done { background: var(--green); }
+.stage-ind.current { background: var(--blue); }
+
+/* Stage 1: Upload */
+.upload-zone {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 48px;
+  text-align: center;
+  transition: all 0.3s;
+  background: var(--bg2);
+  cursor: pointer;
+}
+.upload-zone:hover {
+  border-color: var(--blue);
+  background: var(--blue-soft);
+}
+.upload-icon {
+  font-size: 3rem;
+  margin-bottom: 16px;
+  opacity: 0.4;
+}
+.upload-label {
+  font-size: 1rem;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.upload-filename {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 8px 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--navy);
+}
+.process-btn {
+  display: block;
+  margin: 24px auto 0;
+  padding: 12px 40px;
+  background: var(--blue);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.process-btn:hover { background: #005fa3; }
+
+/* Stage 2: Auto-detection */
+.detect-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.mock-spreadsheet {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.mock-spreadsheet table {
+  width: 100%;
+  font-size: 0.75rem;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mock-spreadsheet th, .mock-spreadsheet td {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+}
+.mock-spreadsheet th {
+  background: #E8E8E8;
+  font-weight: 600;
+  text-align: left;
+  font-size: 0.7rem;
+}
+.mock-spreadsheet td { text-align: right; }
+.mock-spreadsheet td:first-child { text-align: left; font-weight: 500; }
+.scan-line {
+  height: 2px;
+  background: var(--blue);
+  width: 0;
+  transition: width 1.2s ease-out;
+  margin-bottom: 2px;
+}
+.scan-line.active { width: 100%; }
+
+.metadata-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.meta-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg2);
+  border-radius: 8px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.4s ease-out;
+}
+.meta-field.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.meta-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+}
+.meta-badge.high { background: var(--green-soft); color: #2E7D32; }
+.meta-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text2);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  width: 90px;
+  flex-shrink: 0;
+}
+.meta-value {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--navy);
+  flex: 1;
+}
+.meta-conf {
+  font-size: 0.72rem;
+  color: var(--text2);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Stage 3: Template picker */
+.template-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.tmpl-card {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s;
+  opacity: 0;
+  transform: translateY(12px);
+}
+.tmpl-card.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.tmpl-card.selected { border-color: var(--green); }
+.tmpl-preview {
+  padding: 12px;
+  background: #fff;
+}
+.tmpl-preview svg { width: 100%; height: auto; }
+.tmpl-info {
+  padding: 12px 14px;
+  background: var(--bg2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tmpl-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+.tmpl-bars {
+  font-size: 0.7rem;
+  color: var(--text2);
+}
+.tmpl-check {
+  width: 20px; height: 20px;
+  border-radius: 4px;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.tmpl-card.selected .tmpl-check {
+  background: var(--green);
+  border-color: var(--green);
+  color: var(--navy);
+}
+
+/* Stage 4: Progress */
+.gen-progress {
+  max-width: 560px;
+  margin: 40px auto;
+}
+.progress-bar-outer {
+  height: 8px;
+  background: var(--bg2);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+.progress-bar-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  border-radius: 4px;
+  width: 0%;
+  transition: width 0.8s ease-out;
+}
+.progress-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--text2);
+  transition: all 0.3s;
+}
+.progress-step.active {
+  background: var(--blue-soft);
+  color: var(--navy);
+  font-weight: 500;
+}
+.progress-step.done {
+  color: #2E7D32;
+}
+.step-icon {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  background: var(--bg2);
+  transition: all 0.3s;
+}
+.progress-step.active .step-icon { background: var(--blue); color: #fff; }
+.progress-step.done .step-icon { background: var(--green); color: var(--navy); }
+
+/* Stage 5: Before / After */
+.result-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.result-card {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.result-header {
+  padding: 10px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.result-header.before-h { background: #FFF3E0; color: #E65100; }
+.result-header.after-h { background: var(--green-soft); color: #2E7D32; }
+.result-body { padding: 16px; }
+.result-body table {
+  width: 100%;
+  font-size: 0.72rem;
+  border-collapse: collapse;
+  font-family: 'JetBrains Mono', monospace;
+}
+.result-body th, .result-body td {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  text-align: right;
+}
+.result-body th {
+  background: #E8E8E8;
+  text-align: left;
+  font-weight: 600;
+}
+.result-body td:first-child { text-align: left; }
+
+.chart-output {
+  padding: 20px 16px 16px;
+}
+.chart-title-text {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--navy);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+.chart-footnote {
+  font-size: 0.68rem;
+  color: var(--text2);
+  margin-top: 12px;
+  line-height: 1.5;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+.chart-description {
+  font-size: 0.74rem;
+  color: var(--text);
+  line-height: 1.6;
+  margin-top: 10px;
+  padding: 10px;
+  background: var(--bg2);
+  border-radius: 6px;
+}
+
+/* ============================================================
+   ARCHITECTURE TAB
+   ============================================================ */
+.arch-layout {
+  display: grid;
+  grid-template-columns: 6fr 4fr;
+  gap: 36px;
+  height: 100%;
+  padding: 36px 48px;
+  overflow-y: auto;
+}
+.arch-section-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+.arch-pipeline { margin-bottom: 32px; }
+.tech-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.tech-table th, .tech-table td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.tech-table th {
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: var(--bg2);
+}
+.tech-table td:first-child { font-weight: 500; color: var(--navy); }
+.tech-table tr.future td { color: var(--text2); font-style: italic; }
+
+/* Timeline */
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+.tl-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.tl-date {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text2);
+  width: 60px;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tl-bar-outer {
+  flex: 1;
+  height: 24px;
+  background: var(--bg2);
+  border-radius: 6px;
+  overflow: hidden;
+  position: relative;
+}
+.tl-bar-inner {
+  height: 100%;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #fff;
+}
+.tl-bar-inner.done { background: var(--green); color: var(--navy); }
+.tl-bar-inner.progress { background: var(--blue); width: 60%; }
+.tl-bar-inner.planned { background: var(--text2); width: 100%; opacity: 0.4; }
+.tl-bar-inner.stretch {
+  background: none;
+  border: 2px dashed var(--text2);
+  color: var(--text2);
+  opacity: 0.5;
+  width: 100%;
+}
+
+/* ============================================================
+   UTILITY
+   ============================================================ */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+  border: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     TAB BAR
+     ============================================================ -->
+<nav class="tab-bar">
+  <div class="logo">Auto<span>Chart</span></div>
+  <button class="tab-btn active" data-tab="presentation">Presentation</button>
+  <button class="tab-btn" data-tab="demo">Illustrative Demo</button>
+  <button class="tab-btn" data-tab="architecture">Architecture</button>
+</nav>
+
+<!-- ============================================================
+     TAB 1: PRESENTATION
+     ============================================================ -->
+<div id="tab-presentation" class="tab-content active">
+  <div class="slides-viewport">
+    <div class="slides-track">
+
+      <!-- SLIDE 1: THE PROBLEM -->
+      <div class="slide">
+        <div class="slide-inner">
+          <div class="slide-label">The Problem</div>
+          <div class="slide-title">50+ Charts. By Hand.<br>Every Time.</div>
+          <div class="slide-subtitle">
+            Boston Public Health Commission publishes health equity reports with standardized charts. Every chart is built manually from raw statistical output.
+          </div>
+          <div class="problem-grid">
+            <div class="pain-points">
+              <div class="pain-item">
+                <div class="pain-icon">&#x1F4CA;</div>
+                <div class="pain-text">
+                  <strong>50+ charts per report cycle</strong> created one-by-one from SAS/R Excel outputs
+                </div>
+              </div>
+              <div class="pain-item">
+                <div class="pain-icon">&#x1F3A8;</div>
+                <div class="pain-text">
+                  <strong>12+ formatting rules per chart:</strong> specific hex colors, Montserrat fonts, diagonal stripe patterns, significance asterisks (p&lt;0.05), dagger symbols for age-adjusted rates
+                </div>
+              </div>
+              <div class="pain-item">
+                <div class="pain-icon">&#x26A0;</div>
+                <div class="pain-text">
+                  <strong>One missed asterisk undermines credibility.</strong> Health equity data informs policy &mdash; errors create real consequences
+                </div>
+              </div>
+            </div>
+            <div class="before-after-mini">
+              <div class="mini-card">
+                <div class="mini-card-header before">What analysts receive</div>
+                <table class="mini-table">
+                  <tr><th>raceaar</th><th>Deaths</th><th>AAR</th><th>95% CI</th></tr>
+                  <tr><td>Asian</td><td>502</td><td>110.5</td><td>(98.2-123.4)</td></tr>
+                  <tr><td>Black</td><td>1,247</td><td>160.4</td><td>(147.1-173.7)</td></tr>
+                  <tr><td>Latinx</td><td>389</td><td>95.2</td><td>(84.6-105.8)</td></tr>
+                  <tr><td>White</td><td>2,103</td><td>131.8</td><td>(125.4-138.2)</td></tr>
+                </table>
+              </div>
+              <div class="mini-card">
+                <div class="mini-card-header after">What they need to produce</div>
+                <div style="padding: 10px;">
+                  <svg viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+                    <defs>
+                      <pattern id="stripes-mini" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                        <rect width="6" height="6" fill="#0E2841"/>
+                        <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/>
+                      </pattern>
+                    </defs>
+                    <line x1="30" y1="80" x2="265" y2="80" stroke="#ADB5BD" stroke-width="0.75"/>
+                    <rect x="38" y="35" width="32" height="45" fill="#0E2841" rx="2"/>
+                    <rect x="82" y="18" width="32" height="62" fill="#0E2841" rx="2"/>
+                    <rect x="126" y="42" width="32" height="38" fill="#0E2841" rx="2"/>
+                    <rect x="170" y="30" width="32" height="50" fill="url(#stripes-mini)" rx="2"/>
+                    <rect x="170" y="30" width="32" height="50" fill="none" stroke="#0E2841" stroke-width="0.5" rx="2"/>
+                    <rect x="214" y="33" width="32" height="47" fill="#0E2841" rx="2"/>
+                    <text x="54" y="29" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" fill="#0E2841">110.5</text>
+                    <text x="98" y="12" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" fill="#0E2841">160.4*</text>
+                    <text x="142" y="36" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" fill="#0E2841">95.2*</text>
+                    <text x="186" y="24" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" fill="#0E2841">131.8</text>
+                    <text x="230" y="27" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="7" font-weight="600" fill="#0E2841">128.8</text>
+                    <text x="54" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#6C757D">Asian</text>
+                    <text x="98" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#6C757D">Black</text>
+                    <text x="142" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#6C757D">Latinx</text>
+                    <text x="186" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#6C757D">White</text>
+                    <text x="230" y="92" text-anchor="middle" font-family="Inter,sans-serif" font-size="6.5" fill="#6C757D">Overall</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="rules-callout">
+                Each chart requires exact hex colors, Montserrat fonts, diagonal stripes on reference groups, significance asterisks, age-adjusted daggers &mdash; <strong>12+ rules, all manual</strong>
+              </div>
+            </div>
+          </div>
+          <div class="stakes-bar">
+            Health equity data must be published <strong>accurately and on time</strong>. Manual formatting creates bottlenecks, introduces errors, and delays information that directly affects public health policy.
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 2: THE SOLUTION -->
+      <div class="slide">
+        <div class="slide-inner">
+          <div class="slide-label">The Solution</div>
+          <div class="slide-title">Upload Excel.<br>Get Publication-Ready Charts.</div>
+          <div class="slide-subtitle">
+            AutoChart takes raw SAS/R Excel output and generates fully formatted charts &mdash; zero configuration needed.
+          </div>
+
+          <!-- Pipeline SVG -->
+          <div class="pipeline-svg">
+            <svg viewBox="0 0 920 100" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:920px;">
+              <!-- Arrows -->
+              <path d="M150,50 L172,50" stroke="#ADB5BD" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M302,50 L324,50" stroke="#ADB5BD" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M454,50 L476,50" stroke="#ADB5BD" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M606,50 L628,50" stroke="#ADB5BD" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M758,50 L780,50" stroke="#ADB5BD" stroke-width="2" fill="none" marker-end="url(#arrowhead)"/>
+              <defs>
+                <marker id="arrowhead" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                  <polygon points="0 0, 8 3, 0 6" fill="#ADB5BD"/>
+                </marker>
+              </defs>
+              <!-- Box 1: Input -->
+              <rect x="4" y="15" width="144" height="70" rx="10" fill="none" stroke="#92D050" stroke-width="2.5"/>
+              <text x="76" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Excel Input</text>
+              <text x="76" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">SAS / R output</text>
+              <!-- Box 2: Auto-Detect -->
+              <rect x="174" y="15" width="127" height="70" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+              <text x="237" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Auto-Detect</text>
+              <text x="237" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">disease, years, demo</text>
+              <!-- Box 3: Parse -->
+              <rect x="326" y="15" width="127" height="70" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+              <text x="389" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Parse</text>
+              <text x="389" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">rates, p-values</text>
+              <!-- Box 4: Generate -->
+              <rect x="478" y="15" width="127" height="70" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+              <text x="541" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Generate</text>
+              <text x="541" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">openpyxl charts</text>
+              <!-- Box 5: Post-Process -->
+              <rect x="630" y="15" width="127" height="70" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+              <text x="693" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Post-Process</text>
+              <text x="693" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">OOXML patching</text>
+              <!-- Box 6: Output -->
+              <rect x="782" y="15" width="130" height="70" rx="10" fill="none" stroke="#92D050" stroke-width="2.5"/>
+              <text x="847" y="44" text-anchor="middle" font-family="Inter,sans-serif" font-size="12" font-weight="600" fill="#0E2841">Excel Output</text>
+              <text x="847" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">formatted charts</text>
+            </svg>
+          </div>
+
+          <!-- Three key decisions -->
+          <div class="decisions">
+            <div class="decision-card">
+              <div class="decision-num">01</div>
+              <div class="decision-title">Zero-Config Extraction</div>
+              <div class="decision-desc">
+                Regex scans title cells for disease name, years, rate unit, and demographics. Confidence scores (0.8&ndash;0.95) let users trust or override each field.
+              </div>
+            </div>
+            <div class="decision-card">
+              <div class="decision-num">02</div>
+              <div class="decision-title">Dual-Parser Architecture</div>
+              <div class="decision-desc">
+                Auto-detects pivoted grids vs. raw SAS output (3 sub-formats), covering all BPHC input variants without manual format selection.
+              </div>
+            </div>
+            <div class="decision-card">
+              <div class="decision-num">03</div>
+              <div class="decision-title">Hybrid Chart Generation</div>
+              <div class="decision-desc">
+                openpyxl builds 90% of charts; OOXML ZIP patching injects Montserrat fonts, diagonal stripe patterns, and rich-text asterisk data labels.
+              </div>
+            </div>
+          </div>
+
+          <!-- Status strip -->
+          <div class="status-strip">
+            <div class="status-item">4 Chart Templates</div>
+            <div class="status-item">2 Format Families</div>
+            <div class="status-item">369 Tests Passing</div>
+            <div class="status-item">Web UI + CLI</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SLIDE 3: THE HURDLE -->
+      <div class="slide">
+        <div class="slide-inner">
+          <div class="slide-label">The Biggest Hurdle</div>
+          <div class="slide-title">The LLM Comment Layer</div>
+          <div class="slide-subtitle">
+            Chart generation is solved. The next challenge: generating accurate, contextual narrative for each chart using AI.
+          </div>
+          <div class="hurdle-layout">
+            <div class="current-box">
+              <h3>What Works Now</h3>
+              <div class="template-text">
+                "The age-adjusted cancer mortality rate for Asian residents (110.5 per 100,000) was <strong>lower</strong> in comparison to the rate for White residents (131.8 per 100,000)."
+              </div>
+              <p style="margin-top:10px;font-size:0.82rem;color:var(--text2);">
+                Deterministic template &mdash; correct but formulaic. Recites every number rather than highlighting what matters.
+              </p>
+            </div>
+            <div class="needed-box">
+              <h3>What We Need by April 10</h3>
+              <p>
+                AI-generated narrative that <strong>highlights the most important finding</strong> per chart, adapts to a public health audience, identifies trends across years, and flags unusual patterns for analyst review.
+              </p>
+            </div>
+          </div>
+          <div class="hard-problems">
+            <div class="problem-card">
+              <h4>Hallucination Risk</h4>
+              <p>An LLM might fabricate statistics or misstate significance. In public health, a wrong number can misguide policy decisions.</p>
+            </div>
+            <div class="problem-card">
+              <h4>Grounding</h4>
+              <p>How to ensure narrative stays faithful to the data. Structured output with cell references? Chain-of-thought with verification?</p>
+            </div>
+            <div class="problem-card">
+              <h4>Tone Calibration</h4>
+              <p>Public health language is precise and conservative &mdash; "higher" not "skyrocketed." How to constrain LLM output to match BPHC's editorial voice?</p>
+            </div>
+            <div class="problem-card">
+              <h4>Evaluation</h4>
+              <p>How to test generated comments are correct at scale. Automated fact-checking against source data? Human-in-the-loop review?</p>
+            </div>
+          </div>
+          <div class="ask-box">
+            <h3>What We Need Help With</h3>
+            <p>
+              Approaches to LLM grounding for numerical claims &bull; Structured output validation strategies &bull; Experiences with tone-constrained generation &bull; Ideas for the signal/trend detection layer
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="slide-dots" id="slideDots">
+    <button class="dot active" data-slide="0" aria-label="Slide 1"></button>
+    <button class="dot" data-slide="1" aria-label="Slide 2"></button>
+    <button class="dot" data-slide="2" aria-label="Slide 3"></button>
+  </div>
+  <div class="slide-nav-hint">Use arrow keys or click dots to navigate</div>
+</div>
+
+<!-- ============================================================
+     TAB 2: ILLUSTRATIVE DEMO
+     ============================================================ -->
+<div id="tab-demo" class="tab-content">
+  <div class="demo-layout">
+    <div class="demo-main">
+      <!-- Stage progress -->
+      <div class="stage-indicators">
+        <div class="stage-ind current" data-stage="0"></div>
+        <div class="stage-ind" data-stage="1"></div>
+        <div class="stage-ind" data-stage="2"></div>
+        <div class="stage-ind" data-stage="3"></div>
+        <div class="stage-ind" data-stage="4"></div>
+      </div>
+
+      <!-- STAGE 0: Upload -->
+      <div class="demo-stage active" data-stage="0">
+        <div class="upload-zone" id="uploadZone">
+          <div class="upload-icon">&#x1F4C1;</div>
+          <div class="upload-label">Drag & drop your Excel workbook or click to browse</div>
+          <div class="upload-filename">cancer_mortality_2017_2021.xlsx</div>
+        </div>
+        <button class="process-btn" id="processBtn">Process Workbook</button>
+      </div>
+
+      <!-- STAGE 1: Auto-Detection -->
+      <div class="demo-stage" data-stage="1">
+        <div class="detect-grid">
+          <div>
+            <div class="mock-spreadsheet">
+              <div class="scan-line" id="scanLine"></div>
+              <table>
+                <tr><th>raceaar</th><th>Deaths</th><th>AAR</th><th>95% CI</th></tr>
+                <tr><td>Asian</td><td>502</td><td>110.5</td><td>(98.2-123.4)</td></tr>
+                <tr><td>Black</td><td>1,247</td><td>160.4</td><td>(147.1-173.7)</td></tr>
+                <tr><td>Latinx</td><td>389</td><td>95.2</td><td>(84.6-105.8)</td></tr>
+                <tr><td>White</td><td>2,103</td><td>131.8</td><td>(125.4-138.2)</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="metadata-fields">
+            <div class="meta-field" data-idx="0">
+              <div class="meta-badge high">&#10003;</div>
+              <div class="meta-label">Disease</div>
+              <div class="meta-value">Cancer Mortality</div>
+              <div class="meta-conf">0.90</div>
+            </div>
+            <div class="meta-field" data-idx="1">
+              <div class="meta-badge high">&#10003;</div>
+              <div class="meta-label">Years</div>
+              <div class="meta-value">2017 &ndash; 2021</div>
+              <div class="meta-conf">0.95</div>
+            </div>
+            <div class="meta-field" data-idx="2">
+              <div class="meta-badge high">&#10003;</div>
+              <div class="meta-label">Rate</div>
+              <div class="meta-value">per 100,000 residents</div>
+              <div class="meta-conf">0.90</div>
+            </div>
+            <div class="meta-field" data-idx="3">
+              <div class="meta-badge high">&#10003;</div>
+              <div class="meta-label">Demographics</div>
+              <div class="meta-value">Asian, Black, Latinx, White</div>
+              <div class="meta-conf">0.90</div>
+            </div>
+            <div class="meta-field" data-idx="4">
+              <div class="meta-badge high">&#10003;</div>
+              <div class="meta-label">Source</div>
+              <div class="meta-value">MA Registry of Vital Records</div>
+              <div class="meta-conf">0.95</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 2: Template Selection -->
+      <div class="demo-stage" data-stage="2">
+        <div class="template-grid">
+          <!-- Template A -->
+          <div class="tmpl-card" data-tmpl="a">
+            <div class="tmpl-preview">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+                <defs><pattern id="stripes-a" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0E2841"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern></defs>
+                <rect width="200" height="120" rx="8" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+                <line x1="20" y1="95" x2="185" y2="95" stroke="#ADB5BD" stroke-width="0.75"/>
+                <rect x="28" y="40" width="10" height="55" fill="#92D050" rx="1"/>
+                <rect x="40" y="50" width="10" height="45" fill="#0070C0" rx="1"/>
+                <rect x="52" y="55" width="10" height="40" fill="#0E2841" rx="1"/>
+                <rect x="78" y="35" width="10" height="60" fill="#92D050" rx="1"/>
+                <rect x="90" y="55" width="10" height="40" fill="#0070C0" rx="1"/>
+                <rect x="102" y="45" width="10" height="50" fill="#0E2841" rx="1"/>
+                <rect x="128" y="30" width="10" height="65" fill="#92D050" rx="1"/>
+                <rect x="140" y="48" width="10" height="47" fill="#0070C0" rx="1"/>
+                <rect x="152" y="42" width="10" height="53" fill="#0E2841" rx="1"/>
+                <text x="46" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">Overall</text>
+                <text x="96" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">Female</text>
+                <text x="146" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">Male</text>
+                <circle cx="24" cy="15" r="3" fill="#92D050"/><text x="30" y="18" font-family="Arial,sans-serif" font-size="6" fill="#495057">Race</text>
+                <circle cx="60" cy="15" r="3" fill="#0070C0"/><text x="66" y="18" font-family="Arial,sans-serif" font-size="6" fill="#495057">Rest of City</text>
+                <circle cx="112" cy="15" r="3" fill="#0E2841"/><text x="118" y="18" font-family="Arial,sans-serif" font-size="6" fill="#495057">Overall</text>
+              </svg>
+            </div>
+            <div class="tmpl-info">
+              <div>
+                <div class="tmpl-name">Race vs Rest of City</div>
+                <div class="tmpl-bars">9 bars (3 groups x 3) per race</div>
+              </div>
+              <div class="tmpl-check"></div>
+            </div>
+          </div>
+
+          <!-- Template B -->
+          <div class="tmpl-card" data-tmpl="b">
+            <div class="tmpl-preview">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+                <defs><pattern id="stripes-b" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0E2841"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern></defs>
+                <rect width="200" height="120" rx="8" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+                <line x1="20" y1="95" x2="185" y2="95" stroke="#ADB5BD" stroke-width="0.75"/>
+                <rect x="40" y="35" width="28" height="60" fill="#0E2841" rx="1"/>
+                <rect x="86" y="45" width="28" height="50" fill="url(#stripes-b)" rx="1"/>
+                <rect x="86" y="45" width="28" height="50" fill="none" stroke="#0E2841" stroke-width="0.5" rx="1"/>
+                <rect x="132" y="50" width="28" height="45" fill="#0E2841" rx="1"/>
+                <text x="54" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">Race</text>
+                <text x="100" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">White</text>
+                <text x="146" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="7" fill="#495057">Overall</text>
+              </svg>
+            </div>
+            <div class="tmpl-info">
+              <div>
+                <div class="tmpl-name">Race vs Reference Group</div>
+                <div class="tmpl-bars">3 bars per race</div>
+              </div>
+              <div class="tmpl-check"></div>
+            </div>
+          </div>
+
+          <!-- Template C -->
+          <div class="tmpl-card selected" data-tmpl="c">
+            <div class="tmpl-preview">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+                <defs><pattern id="stripes-c" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0E2841"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern></defs>
+                <rect width="200" height="120" rx="8" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+                <line x1="15" y1="95" x2="190" y2="95" stroke="#ADB5BD" stroke-width="0.75"/>
+                <rect x="22" y="38" width="22" height="57" fill="#0E2841" rx="1"/>
+                <rect x="52" y="30" width="22" height="65" fill="#0E2841" rx="1"/>
+                <rect x="82" y="42" width="22" height="53" fill="#0E2841" rx="1"/>
+                <rect x="112" y="48" width="22" height="47" fill="url(#stripes-c)" rx="1"/>
+                <rect x="112" y="48" width="22" height="47" fill="none" stroke="#0E2841" stroke-width="0.5" rx="1"/>
+                <rect x="142" y="44" width="22" height="51" fill="#0E2841" rx="1"/>
+                <text x="33" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#495057">Asian</text>
+                <text x="63" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#495057">Black</text>
+                <text x="93" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#495057">Latinx</text>
+                <text x="123" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#495057">White</text>
+                <text x="153" y="108" text-anchor="middle" font-family="Arial,sans-serif" font-size="6" fill="#495057">Overall</text>
+              </svg>
+            </div>
+            <div class="tmpl-info">
+              <div>
+                <div class="tmpl-name">All Races Combined</div>
+                <div class="tmpl-bars">5 bars</div>
+              </div>
+              <div class="tmpl-check">&#10003;</div>
+            </div>
+          </div>
+
+          <!-- Template Part 3 -->
+          <div class="tmpl-card selected" data-tmpl="p3">
+            <div class="tmpl-preview">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 120">
+                <defs><pattern id="stripes-p3" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#0E2841"/><line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/></pattern></defs>
+                <rect width="200" height="120" rx="8" fill="#F8F9FA" stroke="#DEE2E6" stroke-width="1"/>
+                <line x1="10" y1="95" x2="195" y2="95" stroke="#ADB5BD" stroke-width="0.75"/>
+                <rect x="14" y="40" width="12" height="55" fill="#0E2841" rx="1"/>
+                <rect x="28" y="32" width="12" height="63" fill="#0E2841" rx="1"/>
+                <rect x="42" y="44" width="12" height="51" fill="#0E2841" rx="1"/>
+                <rect x="56" y="50" width="12" height="45" fill="url(#stripes-p3)" rx="1"/>
+                <rect x="56" y="50" width="12" height="45" fill="none" stroke="#0E2841" stroke-width="0.5" rx="1"/>
+                <rect x="70" y="46" width="12" height="49" fill="#0E2841" rx="1"/>
+                <line x1="90" y1="25" x2="90" y2="95" stroke="#DEE2E6" stroke-width="0.5" stroke-dasharray="3,2"/>
+                <rect x="98" y="38" width="12" height="57" fill="#0E2841" rx="1"/>
+                <rect x="112" y="28" width="12" height="67" fill="#0E2841" rx="1"/>
+                <rect x="126" y="42" width="12" height="53" fill="#0E2841" rx="1"/>
+                <rect x="140" y="52" width="12" height="43" fill="url(#stripes-p3)" rx="1"/>
+                <rect x="140" y="52" width="12" height="43" fill="none" stroke="#0E2841" stroke-width="0.5" rx="1"/>
+                <rect x="154" y="48" width="12" height="47" fill="#0E2841" rx="1"/>
+                <text x="49" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#495057">Female</text>
+                <text x="133" y="110" text-anchor="middle" font-family="Arial,sans-serif" font-size="8" font-weight="bold" fill="#495057">Male</text>
+              </svg>
+            </div>
+            <div class="tmpl-info">
+              <div>
+                <div class="tmpl-name">Gender x Race Breakdown</div>
+                <div class="tmpl-bars">10 bars (5 per gender)</div>
+              </div>
+              <div class="tmpl-check">&#10003;</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: Generation Progress -->
+      <div class="demo-stage" data-stage="3">
+        <div class="gen-progress">
+          <h2 style="font-family:'Montserrat',sans-serif;font-size:1.3rem;color:var(--navy);margin-bottom:24px;">Generating Charts...</h2>
+          <div class="progress-bar-outer">
+            <div class="progress-bar-inner" id="progressBar"></div>
+          </div>
+          <div class="progress-steps">
+            <div class="progress-step" data-pstep="0">
+              <div class="step-icon">1</div>
+              <span>Parsing input data...</span>
+            </div>
+            <div class="progress-step" data-pstep="1">
+              <div class="step-icon">2</div>
+              <span>Building All Races Combined chart...</span>
+            </div>
+            <div class="progress-step" data-pstep="2">
+              <div class="step-icon">3</div>
+              <span>Applying OOXML formatting...</span>
+            </div>
+            <div class="progress-step" data-pstep="3">
+              <div class="step-icon">4</div>
+              <span>Adding fonts, patterns, significance markers...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE 4: Before/After Result -->
+      <div class="demo-stage" data-stage="4">
+        <div class="result-split">
+          <!-- Before -->
+          <div class="result-card">
+            <div class="result-header before-h">Raw Input</div>
+            <div class="result-body">
+              <table>
+                <tr><th>raceaar</th><th>Deaths</th><th>AAR</th><th>95% CI</th></tr>
+                <tr><td>Asian</td><td>502</td><td>110.5</td><td>(98.2-123.4)</td></tr>
+                <tr><td>Black</td><td>1,247</td><td>160.4</td><td>(147.1-173.7)</td></tr>
+                <tr><td>Latinx</td><td>389</td><td>95.2</td><td>(84.6-105.8)</td></tr>
+                <tr><td>White</td><td>2,103</td><td>131.8</td><td>(125.4-138.2)</td></tr>
+                <tr><th colspan="4" style="text-align:left;background:#E8E8E8">Testing</th></tr>
+                <tr><th>Comparison</th><th>rate_ratio</th><th>p-value</th><th>% Diff</th></tr>
+                <tr><td>A-W</td><td>0.84</td><td>0.003</td><td>-16.2%</td></tr>
+                <tr><td>B-W</td><td>1.22</td><td>0.001</td><td>+21.7%</td></tr>
+                <tr><td>L-W</td><td>0.72</td><td>0.012</td><td>-27.8%</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- After -->
+          <div class="result-card">
+            <div class="result-header after-h">AutoChart Output</div>
+            <div class="chart-output">
+              <div class="chart-title-text">
+                Cancer Mortality&#8224; Age-Adjusted Rates by Race/Ethnicity,<br>Boston, 2017&ndash;2021
+              </div>
+              <svg viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg" style="width:100%">
+                <defs>
+                  <pattern id="stripes-hero" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+                    <rect width="6" height="6" fill="#0E2841"/>
+                    <line x1="0" y1="0" x2="0" y2="6" stroke="#FFFFFF" stroke-width="1.5"/>
+                  </pattern>
+                </defs>
+                <!-- Y-axis -->
+                <line x1="45" y1="15" x2="45" y2="145" stroke="#DEE2E6" stroke-width="0.5"/>
+                <!-- Grid lines -->
+                <line x1="45" y1="145" x2="320" y2="145" stroke="#ADB5BD" stroke-width="0.75"/>
+                <line x1="45" y1="112" x2="320" y2="112" stroke="#F0F0F0" stroke-width="0.5"/>
+                <line x1="45" y1="79" x2="320" y2="79" stroke="#F0F0F0" stroke-width="0.5"/>
+                <line x1="45" y1="46" x2="320" y2="46" stroke="#F0F0F0" stroke-width="0.5"/>
+                <!-- Y-axis labels -->
+                <text x="40" y="148" text-anchor="end" font-family="Montserrat,sans-serif" font-size="7" fill="#6C757D">0</text>
+                <text x="40" y="115" text-anchor="end" font-family="Montserrat,sans-serif" font-size="7" fill="#6C757D">50</text>
+                <text x="40" y="82" text-anchor="end" font-family="Montserrat,sans-serif" font-size="7" fill="#6C757D">100</text>
+                <text x="40" y="49" text-anchor="end" font-family="Montserrat,sans-serif" font-size="7" fill="#6C757D">150</text>
+                <!-- Bars -->
+                <!-- Asian: 110.5 -> height = 110.5/175 * 130 = 82.1 -> y = 145-82.1 = 62.9 -->
+                <rect x="60" y="63" width="38" height="82" fill="#0E2841" rx="2"/>
+                <!-- Black: 160.4 -> height = 119.3 -> y = 25.7 -->
+                <rect x="110" y="26" width="38" height="119" fill="#0E2841" rx="2"/>
+                <!-- Latinx: 95.2 -> height = 70.8 -> y = 74.2 -->
+                <rect x="160" y="74" width="38" height="71" fill="#0E2841" rx="2"/>
+                <!-- White: 131.8 (reference, striped) -> height = 98 -> y = 47 -->
+                <rect x="210" y="47" width="38" height="98" fill="url(#stripes-hero)" rx="2"/>
+                <rect x="210" y="47" width="38" height="98" fill="none" stroke="#0E2841" stroke-width="0.5" rx="2"/>
+                <!-- Overall: 128.8 -> height = 95.8 -> y = 49.2 -->
+                <rect x="260" y="49" width="38" height="96" fill="#0E2841" rx="2"/>
+                <!-- Data labels -->
+                <text x="79" y="57" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8.5" font-weight="600" fill="#0E2841">110.5*</text>
+                <text x="129" y="20" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8.5" font-weight="600" fill="#0E2841">160.4*</text>
+                <text x="179" y="68" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8.5" font-weight="600" fill="#0E2841">95.2*</text>
+                <text x="229" y="41" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8.5" font-weight="600" fill="#0E2841">131.8</text>
+                <text x="279" y="43" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8.5" font-weight="600" fill="#0E2841">128.8</text>
+                <!-- X-axis labels -->
+                <text x="79" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#495057">Asian</text>
+                <text x="129" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#495057">Black</text>
+                <text x="179" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#495057">Latinx</text>
+                <text x="229" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#495057">White</text>
+                <text x="279" y="160" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#495057">Overall</text>
+                <!-- Legend -->
+                <rect x="90" y="170" width="10" height="6" fill="#0E2841" rx="1"/>
+                <text x="103" y="176" font-family="Inter,sans-serif" font-size="6" fill="#6C757D">Rate per 100,000</text>
+                <rect x="175" y="170" width="10" height="6" fill="url(#stripes-hero)" rx="1"/>
+                <rect x="175" y="170" width="10" height="6" fill="none" stroke="#0E2841" stroke-width="0.5" rx="1"/>
+                <text x="188" y="176" font-family="Inter,sans-serif" font-size="6" fill="#6C757D">Reference group (White)</text>
+              </svg>
+              <div class="chart-description">
+                The age-adjusted cancer mortality rate for Black residents (160.4 per 100,000) was <strong>higher</strong> compared to the rate for White residents (131.8). Rates for Asian residents (110.5) and Latinx residents (95.2) were <strong>lower</strong> compared to White residents. All differences were statistically significant (p&lt;0.05).
+              </div>
+              <div class="chart-footnote">
+                *Statistically significant difference (p&lt;0.05) compared to White residents<br>
+                &#8224;Age-adjusted rates per 100,000 residents &bull; Source: MA Registry of Vital Records
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="demo-sidebar">
+      <div class="annotation-label">How It Works</div>
+      <div class="annotation-step" id="annotStep">Step 1 of 5</div>
+      <div class="annotation-text" id="annotText">
+        The analyst uploads their SAS/R output workbook. AutoChart accepts any .xlsx file containing aggregated statistical data.
+      </div>
+      <div class="annotation-tech" id="annotTech">
+        Input: .xlsx workbook with SAS or pivoted table format
+      </div>
+
+      <div class="demo-controls">
+        <button class="demo-btn secondary" id="demoReset">Reset</button>
+        <button class="demo-btn primary" id="demoNext">Next Step &rarr;</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TAB 3: ARCHITECTURE
+     ============================================================ -->
+<div id="tab-architecture" class="tab-content">
+  <div class="arch-layout">
+    <div>
+      <!-- Pipeline Diagram -->
+      <div class="arch-pipeline">
+        <div class="arch-section-title">System Architecture</div>
+        <svg viewBox="0 0 700 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;">
+          <defs>
+            <marker id="arrow2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+              <polygon points="0 0, 8 3, 0 6" fill="#ADB5BD"/>
+            </marker>
+          </defs>
+          <!-- Row 1: Main pipeline -->
+          <!-- Input -->
+          <rect x="2" y="20" width="100" height="60" rx="10" fill="#F1F8E9" stroke="#92D050" stroke-width="2"/>
+          <text x="52" y="46" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="600" fill="#0E2841">Excel Input</text>
+          <text x="52" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">SAS / R tables</text>
+
+          <path d="M104,50 L124,50" stroke="#ADB5BD" stroke-width="2" marker-end="url(#arrow2)"/>
+
+          <!-- Auto-Detect -->
+          <rect x="126" y="20" width="100" height="60" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+          <text x="176" y="43" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">Auto-Detect</text>
+          <text x="176" y="58" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#6C757D">extractor.py</text>
+
+          <path d="M228,50 L248,50" stroke="#ADB5BD" stroke-width="2" marker-end="url(#arrow2)"/>
+
+          <!-- Parse -->
+          <rect x="250" y="20" width="100" height="60" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+          <text x="300" y="43" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">Parse</text>
+          <text x="300" y="58" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#6C757D">parser/</text>
+
+          <path d="M352,50 L372,50" stroke="#ADB5BD" stroke-width="2" marker-end="url(#arrow2)"/>
+
+          <!-- Generate -->
+          <rect x="374" y="20" width="100" height="60" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+          <text x="424" y="43" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">Generate</text>
+          <text x="424" y="58" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#6C757D">charts/ + builder/</text>
+
+          <path d="M476,50 L496,50" stroke="#ADB5BD" stroke-width="2" marker-end="url(#arrow2)"/>
+
+          <!-- Post-Process -->
+          <rect x="498" y="20" width="100" height="60" rx="10" fill="#E3F2FD" stroke="#0070C0" stroke-width="1.5"/>
+          <text x="548" y="43" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">Post-Process</text>
+          <text x="548" y="58" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="7" fill="#6C757D">postprocess.py</text>
+
+          <path d="M600,50 L620,50" stroke="#ADB5BD" stroke-width="2" marker-end="url(#arrow2)"/>
+
+          <!-- Output -->
+          <rect x="622" y="20" width="72" height="60" rx="10" fill="#F1F8E9" stroke="#92D050" stroke-width="2"/>
+          <text x="658" y="46" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">Output</text>
+          <text x="658" y="62" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">.xlsx charts</text>
+
+          <!-- Row 2: Details under pipeline -->
+          <text x="176" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">disease, years</text>
+          <text x="176" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">demographics, rate</text>
+          <text x="300" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">pivoted + SAS</text>
+          <text x="300" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">(3 sub-formats)</text>
+          <text x="424" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">openpyxl charts</text>
+          <text x="424" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">4 templates</text>
+          <text x="548" y="100" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">Montserrat fonts</text>
+          <text x="548" y="112" text-anchor="middle" font-family="Inter,sans-serif" font-size="8" fill="#6C757D">patterns, asterisks</text>
+
+          <!-- Future box -->
+          <rect x="250" y="145" width="320" height="55" rx="10" fill="none" stroke="#6C757D" stroke-width="1.5" stroke-dasharray="6,4"/>
+          <text x="410" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#6C757D">FUTURE</text>
+          <text x="410" y="184" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">Azure OpenAI comments &bull; PowerPoint/PDF export &bull; Signal layer</text>
+          <!-- Dotted arrow from Generate to Future -->
+          <path d="M424,82 L424,143" stroke="#6C757D" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow2)"/>
+
+          <!-- Interfaces row -->
+          <rect x="2" y="145" width="220" height="55" rx="10" fill="#E8EAF6" stroke="#0E2841" stroke-width="1.5"/>
+          <text x="112" y="168" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="600" fill="#0E2841">User Interfaces</text>
+          <text x="112" y="184" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" fill="#6C757D">Streamlit Web UI &bull; CLI (zero-config)</text>
+          <!-- Arrow from interfaces to pipeline -->
+          <path d="M112,145 L112,82" stroke="#0E2841" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow2)"/>
+        </svg>
+      </div>
+
+      <!-- Timeline -->
+      <div class="arch-section-title" style="margin-top:8px;">Project Timeline</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-date">Mar 20</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner done" style="width:100%">MVP &mdash; one use case</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Apr 3</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner progress">All use cases</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Apr 10</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner planned">AI-generated comments</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">Apr 24</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner stretch">Signal / trend detection layer</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">May 1</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner stretch">PowerPoint + PDF export</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-date">May 6</div>
+          <div class="tl-bar-outer">
+            <div class="tl-bar-inner" style="width:100%;background:var(--navy);color:#fff;">Final handoff &amp; documentation</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right column: Tools -->
+    <div>
+      <div class="arch-section-title">Tools &amp; Methods</div>
+      <table class="tech-table">
+        <thead>
+          <tr><th>Layer</th><th>Technology</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Core Engine</td><td>Python 3.10+, openpyxl</td></tr>
+          <tr><td>Input Parsing</td><td>Regex pattern matching, heuristic classifiers</td></tr>
+          <tr><td>Chart Generation</td><td>openpyxl BarChart API, clustered columns</td></tr>
+          <tr><td>OOXML Patching</td><td>xml.etree.ElementTree, zipfile (stdlib)</td></tr>
+          <tr><td>Web UI</td><td>Streamlit (visual template picker)</td></tr>
+          <tr><td>CLI</td><td>argparse (zero-config mode)</td></tr>
+          <tr><td>Testing</td><td>pytest &mdash; 369 tests, full coverage</td></tr>
+          <tr class="future"><td>Comments (planned)</td><td>Azure OpenAI Service (GPT-4)</td></tr>
+          <tr class="future"><td>Export (stretch)</td><td>python-pptx, reportlab</td></tr>
+          <tr class="future"><td>Integration</td><td>Microsoft Copilot Studio, Power Automate</td></tr>
+        </tbody>
+      </table>
+
+      <div class="arch-section-title" style="margin-top:28px;">Team</div>
+      <table class="tech-table">
+        <thead>
+          <tr><th>Member</th><th>Focus</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Lorenzo</td><td>Architecture, chart engine, slide generation</td></tr>
+          <tr><td>Marc</td><td>Parser engine, chart formatting, slide generation</td></tr>
+          <tr><td>David</td><td>Evaluation, report generation, signal layer</td></tr>
+        </tbody>
+      </table>
+
+      <div style="margin-top:24px;padding:16px;background:var(--navy-soft);border-radius:10px;">
+        <div style="font-weight:600;font-size:0.85rem;color:var(--navy);margin-bottom:6px;">Key Insight</div>
+        <div style="font-size:0.82rem;color:var(--text);line-height:1.55;">
+          The chart generation pipeline is <strong>deterministic</strong> &mdash; no AI needed. GenAI enters at the comment/narrative layer, where accuracy and grounding are critical. This separation keeps chart output reliable while exploring AI for higher-value tasks.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // ---- Tab Switching ----
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const tabContents = document.querySelectorAll('.tab-content');
+  const slideDots = document.getElementById('slideDots');
+  const navHint = document.querySelector('.slide-nav-hint');
+  let activeTab = 'presentation';
+
+  function switchTab(tabId) {
+    activeTab = tabId;
+    tabBtns.forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+    tabContents.forEach(c => c.classList.toggle('active', c.id === 'tab-' + tabId));
+    // Show/hide slide dots
+    if (slideDots) slideDots.style.display = tabId === 'presentation' ? 'flex' : 'none';
+    if (navHint) navHint.style.display = tabId === 'presentation' ? 'block' : 'none';
+  }
+
+  tabBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+  // ---- Slide Navigation ----
+  let currentSlide = 0;
+  const totalSlides = 3;
+  const track = document.querySelector('.slides-track');
+  const dots = document.querySelectorAll('.slide-dots .dot');
+
+  function goToSlide(n) {
+    currentSlide = Math.max(0, Math.min(n, totalSlides - 1));
+    track.style.transform = `translateX(-${currentSlide * 100}%)`;
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  }
+
+  dots.forEach(d => d.addEventListener('click', () => goToSlide(parseInt(d.dataset.slide))));
+
+  document.addEventListener('keydown', (e) => {
+    if (activeTab !== 'presentation') return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); goToSlide(currentSlide + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); goToSlide(currentSlide - 1); }
+  });
+
+  // ---- Demo Stage Controller ----
+  let demoStage = 0;
+  const totalStages = 5;
+  const stageEls = document.querySelectorAll('.demo-stage');
+  const stageInds = document.querySelectorAll('.stage-ind');
+
+  const annotations = [
+    {
+      step: 'Step 1 of 5',
+      text: 'The analyst uploads their SAS/R output workbook. AutoChart accepts any .xlsx file containing aggregated statistical data.',
+      tech: 'Input: .xlsx workbook with SAS or pivoted table format'
+    },
+    {
+      step: 'Step 2 of 5',
+      text: 'AutoChart scans title cells using regex patterns and extracts all configuration automatically. Each field gets a confidence score. The user can override any field.',
+      tech: 'Module: extractor.py\nRegex patterns for disease, years, rate unit, demographics, data source\nConfidence: 0.80\u20130.95'
+    },
+    {
+      step: 'Step 3 of 5',
+      text: 'The analyst picks which chart types to generate. SVG previews show the exact layout. Templates with matching data are auto-enabled.',
+      tech: 'Module: templates.py\n4 templates: Race vs Rest (A), Race vs Ref (B), All Races (C), Gender x Race (Part 3)'
+    },
+    {
+      step: 'Step 4 of 5',
+      text: 'openpyxl creates the bar charts, then a post-processor patches the Excel ZIP to inject Montserrat fonts, diagonal stripe pattern fills, and rich-text asterisk data labels.',
+      tech: 'Module: builder/ + charts/\nStage 1: openpyxl BarChart API\nStage 2: OOXML XML patching via zipfile'
+    },
+    {
+      step: 'Step 5 of 5',
+      text: 'From raw SAS output to publication-ready charts with significance markers, pattern fills, and descriptive text. Zero manual formatting.',
+      tech: 'Output: .xlsx workbook with embedded charts, data tables, titles, descriptions, and footnotes'
+    }
+  ];
+
+  function setDemoStage(n) {
+    demoStage = Math.max(0, Math.min(n, totalStages - 1));
+    stageEls.forEach((el, i) => el.classList.toggle('active', i === demoStage));
+    stageInds.forEach((ind, i) => {
+      ind.classList.remove('done', 'current');
+      if (i < demoStage) ind.classList.add('done');
+      if (i === demoStage) ind.classList.add('current');
+    });
+    // Annotation
+    const a = annotations[demoStage];
+    document.getElementById('annotStep').textContent = a.step;
+    document.getElementById('annotText').textContent = a.text;
+    document.getElementById('annotTech').textContent = a.tech;
+
+    // Stage-specific animations
+    if (demoStage === 1) runAutoDetect();
+    if (demoStage === 2) runTemplateReveal();
+    if (demoStage === 3) runProgress();
+  }
+
+  // Process button
+  document.getElementById('processBtn').addEventListener('click', () => setDemoStage(1));
+  document.getElementById('demoNext').addEventListener('click', () => setDemoStage(demoStage + 1));
+  document.getElementById('demoReset').addEventListener('click', () => {
+    resetProgress();
+    setDemoStage(0);
+  });
+
+  // Keyboard: spacebar or right arrow advances demo
+  document.addEventListener('keydown', (e) => {
+    if (activeTab !== 'demo') return;
+    if (e.key === ' ' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      setDemoStage(demoStage + 1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setDemoStage(demoStage - 1);
+    }
+  });
+
+  // ---- Stage 1: Auto-Detection Animation ----
+  function runAutoDetect() {
+    const scanLine = document.getElementById('scanLine');
+    const fields = document.querySelectorAll('.meta-field');
+    // Reset
+    if (scanLine) { scanLine.classList.remove('active'); void scanLine.offsetWidth; }
+    fields.forEach(f => f.classList.remove('visible'));
+    // Animate
+    setTimeout(() => { if (scanLine) scanLine.classList.add('active'); }, 100);
+    fields.forEach((f, i) => {
+      setTimeout(() => f.classList.add('visible'), 600 + i * 400);
+    });
+  }
+
+  // ---- Stage 2: Template Reveal ----
+  function runTemplateReveal() {
+    const cards = document.querySelectorAll('.tmpl-card');
+    cards.forEach(c => c.classList.remove('visible'));
+    cards.forEach((c, i) => {
+      setTimeout(() => c.classList.add('visible'), 100 + i * 150);
+    });
+  }
+
+  // ---- Stage 3: Progress Animation ----
+  let progressTimer = null;
+  function resetProgress() {
+    if (progressTimer) clearInterval(progressTimer);
+    const bar = document.getElementById('progressBar');
+    if (bar) bar.style.width = '0%';
+    document.querySelectorAll('.progress-step').forEach(s => {
+      s.classList.remove('active', 'done');
+    });
+  }
+
+  function runProgress() {
+    resetProgress();
+    const bar = document.getElementById('progressBar');
+    const steps = document.querySelectorAll('.progress-step');
+    const percents = [25, 50, 75, 100];
+    let idx = 0;
+
+    function tick() {
+      if (idx >= percents.length) {
+        clearInterval(progressTimer);
+        // Auto-advance to result after a beat
+        setTimeout(() => setDemoStage(4), 600);
+        return;
+      }
+      if (idx > 0) steps[idx - 1].classList.remove('active');
+      if (idx > 0) steps[idx - 1].classList.add('done');
+      steps[idx].classList.add('active');
+      bar.style.width = percents[idx] + '%';
+      idx++;
+    }
+
+    tick();
+    progressTimer = setInterval(tick, 700);
+  }
+
+  // ---- Template card click toggle ----
+  document.querySelectorAll('.tmpl-card').forEach(card => {
+    card.addEventListener('click', () => {
+      card.classList.toggle('selected');
+      const check = card.querySelector('.tmpl-check');
+      check.textContent = card.classList.contains('selected') ? '\u2713' : '';
+    });
+  });
+})();
+</script>
+</body>
+</html>
